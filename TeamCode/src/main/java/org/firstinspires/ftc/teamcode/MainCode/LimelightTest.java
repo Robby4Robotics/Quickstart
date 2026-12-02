@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.MainCode;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -36,14 +37,18 @@ public class LimelightTest extends LinearOpMode {
         limelight.start();
 
         double alliance = ANY;
+
+        // Before play button has been pressed (in init mode)
         while (opModeInInit()) {
             if (gamepad1.b) alliance = RED;
             if (gamepad1.x) alliance = BLUE;
             if (gamepad1.a) alliance = ANY;
+            telemetry.addData("is connected: ",limelight.isConnected());
             telemetry.addData("Alliance (B red / X blue / A any)",
                     alliance == RED ? "RED" : alliance == BLUE ? "BLUE" : "ANY");
             telemetry.update();
         }
+
         // Inputs: [0] 1 = inputs valid (0 makes the script use its own defaults),
         // [1] alliance, [2] camera pitch in degrees
         limelight.updatePythonInputs(new double[] {1, alliance, CAMERA_PITCH_DEG, 0, 0, 0, 0, 0});
@@ -51,6 +56,12 @@ public class LimelightTest extends LinearOpMode {
         while (opModeIsActive()) {
             LLResult result = limelight.getLatestResult();
             double[] py = (result != null) ? result.getPythonOutput() : null;
+
+            LLStatus status = limelight.getStatus();
+
+            telemetry.addData("is connected: ",limelight.isConnected());
+            telemetry.addData("Pipeline #: ", status.getPipelineIndex());
+            telemetry.addData("Pipeline type: ", status.getPipelineType());
 
             if (py != null && py.length >= 8 && py[CLUSTER_ID] >= 0) {
                 telemetry.addData("Cluster", "%d  (%d/4 tags)", (int) py[CLUSTER_ID], (int) py[NUM_TAGS]);
