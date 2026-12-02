@@ -7,12 +7,9 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
-/*
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
-
- */
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
@@ -44,13 +41,13 @@ public class FieldCentric extends LinearOpMode {
     private int activeIntake; // 0 = off, 1 = in, 2 = out
     private double prevBotHeading;
 
-    /* LIMELIGHT
+    // LIMELIGHT
     // Index of the Python pipeline in the Limelight web UI.
-    private static final int CLUSTER_PIPELINE = 1;
+    private static final int CLUSTER_PIPELINE = 2;
 
     // Camera pitch in degrees, + = tilted up (0 = level, 90 = straight up).
     // Measure this on the robot.
-    private static final double CAMERA_PITCH_DEG = 30.0;
+    private static final double CAMERA_PITCH_DEG = 60.0;
 
     // Python input [1] values
     private static final double ANY = 0, BLUE = 1, RED = 2;
@@ -61,7 +58,6 @@ public class FieldCentric extends LinearOpMode {
             HEIGHT = 4, ELEVATION = 5, STICKER_PITCH = 6, ROLL = 7;
 
     private static double alliance;
-    */
 
     @Override
     public void runOpMode() {
@@ -117,7 +113,7 @@ public class FieldCentric extends LinearOpMode {
         lowPower = 1;
         outerIntakeVel = 0.0;
         innerIntakeVel = 0.0;
-        manualTurret = true;
+        manualTurret = false;
         activeLauncher = false;
         activeIntake = 0;
         prevBotHeading = 0.0;
@@ -131,16 +127,15 @@ public class FieldCentric extends LinearOpMode {
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
-
-        waitForStart();
         imu.resetYaw();
 
-        /*
+
         Limelight3A limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.pipelineSwitch(CLUSTER_PIPELINE);
         limelight.start();
 
         // LIMELIGHT
+        /*
         while (opModeInInit()) {
             if (gamepad1.b) alliance = RED;
             if (gamepad1.x) alliance = BLUE;
@@ -149,12 +144,14 @@ public class FieldCentric extends LinearOpMode {
                     alliance == RED ? "RED" : alliance == BLUE ? "BLUE" : "ANY");
             telemetry.update();
         }
+         */
+        alliance = RED;
+
         // Inputs: [0] 1 = inputs valid (0 makes the script use its own defaults),
         // [1] alliance, [2] camera pitch in degrees
         limelight.updatePythonInputs(new double[] {1, alliance, CAMERA_PITCH_DEG, 0, 0, 0, 0, 0});
 
-         */
-
+        waitForStart();
         if (isStopRequested()) return;
 
         while (opModeIsActive()) {
@@ -166,12 +163,12 @@ public class FieldCentric extends LinearOpMode {
             // Get robot heading
             double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
-            /*
+
             // LIMELIGHT
             LLResult result = limelight.getLatestResult();
             double[] py = (result != null) ? result.getPythonOutput() : null;
-             */
-            double[] py = {};
+
+            // double[] py = {};
 
             // saving new target imu pos if rotated
             // boolean hasRotated;
@@ -225,7 +222,7 @@ public class FieldCentric extends LinearOpMode {
                 activeLauncher  = !activeLauncher;
             }
 
-            // if (gamepad2.aWasPressed()) manualTurret = !manualTurret;
+            if (gamepad2.yWasPressed()) manualTurret = !manualTurret;
 
             /*
             Important numbers to aim
@@ -239,10 +236,11 @@ public class FieldCentric extends LinearOpMode {
 
             // using limelight if it detects a cluster
             if (py != null && py[0] != -1) {
+                double angleToTag = py[3] + odometryPos.h + (turretSpin.getCurrentPosition() * Math.PI / TURRETGEARRATIO);
                 if (py[0] == 30 || py[0] == 42) {
-                    odometryPos = new SparkFunOTOS.Pose2D(1.5575 - py[2] * Math.cos(py[3]), 1.50625 - py[2] * Math.sin(py[3]), odometryPos.h);
+                    odometryPos = new SparkFunOTOS.Pose2D(1.5575 - py[2] * Math.cos(angleToTag), 1.50625 - py[2] * Math.sin(angleToTag), odometryPos.h);
                 }
-                else odometryPos = new SparkFunOTOS.Pose2D(2.1025 - py[2] * Math.cos(py[3]), 1.50625 - py[2] * Math.sin(py[3]), odometryPos.h);
+                else odometryPos = new SparkFunOTOS.Pose2D(2.1025 - py[2] * Math.cos(angleToTag), 1.50625 - py[2] * Math.sin(angleToTag), odometryPos.h);
                 odometry.setPosition(odometryPos);
             }
 
@@ -381,7 +379,6 @@ public class FieldCentric extends LinearOpMode {
             );
              */
             // Limelight
-            /*
             if (py != null && py.length >= 8 && py[CLUSTER_ID] >= 0) {
                 telemetry.addData("Cluster", "%d  (%d/4 tags)", (int) py[CLUSTER_ID], (int) py[NUM_TAGS]);
                 telemetry.addData("Range (in)", "%.1f", py[RANGE]);
@@ -394,7 +391,6 @@ public class FieldCentric extends LinearOpMode {
             } else {
                 telemetry.addLine("No cluster");
             }
-             */
 
             // telemetry.addData("Inner Intake vel: ",innerIntakeVel);
             // telemetry.addData("Outer Intake vel: ",outerIntakeVel);
@@ -425,6 +421,6 @@ public class FieldCentric extends LinearOpMode {
             telemetry.update();
         }
 
-        //limelight.stop();
+        limelight.stop();
     }
 }
