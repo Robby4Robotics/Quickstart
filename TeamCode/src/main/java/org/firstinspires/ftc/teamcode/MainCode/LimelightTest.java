@@ -43,7 +43,9 @@ public class LimelightTest extends LinearOpMode {
             if (gamepad1.b) alliance = RED;
             if (gamepad1.x) alliance = BLUE;
             if (gamepad1.a) alliance = ANY;
-            telemetry.addData("is connected: ",limelight.isConnected());
+            telemetry.addData("Is connected: ",limelight.isConnected());
+            telemetry.addData("Is running: ",limelight.isRunning());
+            telemetry.addData("Time since last update: ",limelight.getTimeSinceLastUpdate());
             telemetry.addData("Alliance (B red / X blue / A any)",
                     alliance == RED ? "RED" : alliance == BLUE ? "BLUE" : "ANY");
             telemetry.update();
@@ -59,7 +61,9 @@ public class LimelightTest extends LinearOpMode {
 
             LLStatus status = limelight.getStatus();
 
-            telemetry.addData("is connected: ",limelight.isConnected());
+            telemetry.addData("Is connected: ",limelight.isConnected());
+            telemetry.addData("Is running: ",limelight.isRunning());
+            telemetry.addData("Time since last update: ",limelight.getTimeSinceLastUpdate());
             telemetry.addData("Pipeline #: ", status.getPipelineIndex());
             telemetry.addData("Pipeline type: ", status.getPipelineType());
 
