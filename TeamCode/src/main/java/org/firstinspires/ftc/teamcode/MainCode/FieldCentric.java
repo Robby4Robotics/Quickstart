@@ -27,6 +27,8 @@ public class FieldCentric extends LinearOpMode {
     private DcMotorEx rearRight = null;
     private DcMotorEx intake = null;
     private Servo pollenBar = null;
+    private Servo leftTransfer = null;
+    private Servo rightTransfer = null;
     private DcMotorEx turretSpin = null;
     private DcMotorEx turretShoot = null;
     // private SparkFunOTOS odometry = null;
@@ -36,7 +38,6 @@ public class FieldCentric extends LinearOpMode {
     private static final double TURRETGEARRATIO = -3.61 * 3.61 * 3.61 * 28 * 7.6667 / 3;
     private double lowPower;
     private double outerIntakeVel;
-    private double innerIntakeVel;
     private boolean manualTurret;
     private boolean activeLauncher;
     private int activeIntake; // 0 = off, 1 = in, 2 = out
@@ -71,6 +72,8 @@ public class FieldCentric extends LinearOpMode {
         // intake
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         pollenBar = hardwareMap.get(Servo.class, "pollenbar");
+        leftTransfer = hardwareMap.get(Servo.class, "lefttransferblocker");
+        rightTransfer = hardwareMap.get(Servo.class, "righttransferblocker");
 
         // Turret motors
         turretSpin = hardwareMap.get(DcMotorEx.class, "turretspin");
@@ -114,7 +117,6 @@ public class FieldCentric extends LinearOpMode {
 
         lowPower = 1;
         outerIntakeVel = 0.0;
-        innerIntakeVel = 0.0;
         manualTurret = false;
         activeLauncher = false;
         activeIntake = 0;
@@ -199,19 +201,20 @@ public class FieldCentric extends LinearOpMode {
                 }
 
             }
-
-            if (gamepad2.b) {
-                innerIntakeVel = VELCONST * 0.75;
+            if (gamepad2.a) {
+                leftTransfer.setPosition(0.5);
+                rightTransfer.setPosition(0.5);
             }
-            else if (gamepad2.a) {
-                innerIntakeVel = -VELCONST * 0.75;
+            else {
+                leftTransfer.setPosition(0);
+                rightTransfer.setPosition(1);
             }
 
             if (gamepad1.rightTriggerWasPressed()) {
                 pollenBar.setPosition(0);
             }
             else if (gamepad1.leftTriggerWasPressed()) {
-                pollenBar.setPosition(1);
+                pollenBar.setPosition(0.9);
             }
 
             if (gamepad1.right_bumper){
@@ -299,7 +302,7 @@ public class FieldCentric extends LinearOpMode {
             }
 
 
-            if (manualTurret) {
+            // if (manualTurret) {
                 if (gamepad2.left_bumper) {
                     launcherVel = 1350;
                 }
@@ -307,7 +310,7 @@ public class FieldCentric extends LinearOpMode {
                     launcherVel = 1200;
                 }
                 else launcherVel = 0;
-            }
+            // }
 
             // Convert robot-centric controls to field-centric
             double rotX = x * Math.cos(-botHeading)
@@ -395,7 +398,6 @@ public class FieldCentric extends LinearOpMode {
                 telemetry.addLine("No cluster");
             }
 
-            // telemetry.addData("Inner Intake vel: ",innerIntakeVel);
             // telemetry.addData("Outer Intake vel: ",outerIntakeVel);
             telemetry.addData("turret spinning: ",activeLauncher);
             telemetry.addData("turret vel: ",launcherVel);
