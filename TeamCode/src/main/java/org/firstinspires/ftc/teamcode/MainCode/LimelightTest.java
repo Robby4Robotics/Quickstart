@@ -64,6 +64,9 @@ public class LimelightTest extends LinearOpMode {
             telemetry.addData("Is connected: ",limelight.isConnected());
             telemetry.addData("Is running: ",limelight.isRunning());
             telemetry.addData("Time since last update: ",limelight.getTimeSinceLastUpdate());
+            if (result != null) telemetry.addData("Age of shown detection: ",result.getStaleness());
+            else telemetry.addLine("Age of shown detection: null");
+
             telemetry.addData("Pipeline #: ", status.getPipelineIndex());
             telemetry.addData("Pipeline type: ", status.getPipelineType());
 

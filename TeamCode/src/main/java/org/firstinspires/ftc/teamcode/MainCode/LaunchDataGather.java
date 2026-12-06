@@ -26,8 +26,6 @@ public class LaunchDataGather extends LinearOpMode {
     private DcMotorEx rearLeft = null;
     private DcMotorEx frontRight = null;
     private DcMotorEx rearRight = null;
-    private DcMotorEx outerIntake = null;
-    private DcMotorEx innerIntake = null;
     private DcMotorEx turretSpin = null;
     private DcMotorEx turretShoot = null;
     private SparkFunOTOS odometry = null;
@@ -70,10 +68,6 @@ public class LaunchDataGather extends LinearOpMode {
         frontRight = hardwareMap.get(DcMotorEx.class, "frontright");
         rearRight = hardwareMap.get(DcMotorEx.class, "rearright");
 
-        // Intake motors
-        outerIntake = hardwareMap.get(DcMotorEx.class, "intake1");
-        innerIntake = hardwareMap.get(DcMotorEx.class, "intake2");
-
         // Turret motors
         turretSpin = hardwareMap.get(DcMotorEx.class, "turretspin");
         turretShoot = hardwareMap.get(DcMotorEx.class, "turretshoot");
@@ -88,7 +82,6 @@ public class LaunchDataGather extends LinearOpMode {
         rearRight.setDirection(DcMotor.Direction.REVERSE);
         turretSpin.setDirection(DcMotor.Direction.REVERSE);
         turretShoot.setDirection(DcMotor.Direction.REVERSE);
-        innerIntake.setDirection(DcMotor.Direction.REVERSE);
 
         // motor modes
         // assumes initial position is straight forwards
@@ -287,7 +280,6 @@ public class LaunchDataGather extends LinearOpMode {
 
             if (gamepad1.leftBumperWasPressed()){
                 imu.resetYaw();
-                odometry.setPosition(new SparkFunOTOS.Pose2D(1.0266,0.02,180));
             }
 
             // launcher
@@ -344,9 +336,6 @@ public class LaunchDataGather extends LinearOpMode {
             rearLeft.setVelocity(rearLeftVel);
             rearRight.setVelocity(rearRightVel);
 
-            outerIntake.setVelocity(outerIntakeVel);
-            innerIntake.setVelocity(innerIntakeVel);
-
             turretShoot.setVelocity(launcherVel);
 
             // Telemetry
@@ -384,8 +373,6 @@ public class LaunchDataGather extends LinearOpMode {
             telemetry.addData("rearLeft power draw: ", rearLeft.getCurrent(CurrentUnit.AMPS));
             telemetry.addData("frontRight power draw: ", frontRight.getCurrent(CurrentUnit.AMPS));
             telemetry.addData("rearRight power draw: ", rearRight.getCurrent(CurrentUnit.AMPS));
-            telemetry.addData("outerIntake power draw: ", outerIntake.getCurrent(CurrentUnit.AMPS));
-            telemetry.addData("innerIntake power draw: ", innerIntake.getCurrent(CurrentUnit.AMPS));
             telemetry.addData("turretSpin power draw: ", turretSpin.getCurrent(CurrentUnit.AMPS));
             telemetry.addData("turretShoot power draw: ", turretShoot.getCurrent(CurrentUnit.AMPS));
 

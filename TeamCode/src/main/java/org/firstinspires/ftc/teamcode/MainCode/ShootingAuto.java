@@ -22,8 +22,6 @@ public class ShootingAuto extends LinearOpMode {
     private DcMotorEx rearLeft = null;
     private DcMotorEx frontRight = null;
     private DcMotorEx rearRight = null;
-    private DcMotorEx outerIntake = null;
-    private DcMotorEx innerIntake = null;
     private DcMotorEx turretSpin = null;
     private DcMotorEx turretShoot = null;
     private SparkFunOTOS odometry = null;
@@ -37,10 +35,6 @@ public class ShootingAuto extends LinearOpMode {
         rearLeft = hardwareMap.get(DcMotorEx.class, "rearleft");
         frontRight = hardwareMap.get(DcMotorEx.class, "frontright");
         rearRight = hardwareMap.get(DcMotorEx.class, "rearright");
-
-        // Intake motors
-        outerIntake = hardwareMap.get(DcMotorEx.class, "intake1");
-        innerIntake = hardwareMap.get(DcMotorEx.class, "intake2");
 
         // Turret motors
         turretSpin = hardwareMap.get(DcMotorEx.class, "turretspin");
@@ -56,7 +50,6 @@ public class ShootingAuto extends LinearOpMode {
         rearRight.setDirection(DcMotor.Direction.REVERSE);
         turretSpin.setDirection(DcMotor.Direction.REVERSE);
         turretShoot.setDirection(DcMotor.Direction.REVERSE);
-        innerIntake.setDirection(DcMotor.Direction.REVERSE);
 
         waitForStart();
 
@@ -86,8 +79,6 @@ public class ShootingAuto extends LinearOpMode {
         rearRight.setVelocity(VELCONST * 0.25);
 
         while (opModeIsActive() && timer.seconds() < 3) printTelemetry();
-        innerIntake.setVelocity(VELCONST * 0.75);
-        outerIntake.setVelocity(VELCONST * 0.5);
 
         while (opModeIsActive() && timer.seconds() < 4) printTelemetry();
         frontLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -117,8 +108,6 @@ public class ShootingAuto extends LinearOpMode {
         frontRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         rearRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        innerIntake.setVelocity(0);
-        outerIntake.setVelocity(0);
         turretShoot.setVelocity(0);
 
         frontLeft.setTargetPosition(2000);
