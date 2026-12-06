@@ -280,7 +280,6 @@ public class LaunchDataGather extends LinearOpMode {
 
             if (gamepad1.leftBumperWasPressed()){
                 imu.resetYaw();
-                odometry.setPosition(new SparkFunOTOS.Pose2D(1.0266,0.02,180));
             }
 
             // launcher

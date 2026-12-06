@@ -224,7 +224,6 @@ public class FieldCentric extends LinearOpMode {
 
             if (gamepad1.leftBumperWasPressed()){
                 imu.resetYaw();
-                // odometry.setPosition(new SparkFunOTOS.Pose2D(1.0266,0.02,180));
             }
 
             // launcher
@@ -301,12 +300,6 @@ public class FieldCentric extends LinearOpMode {
 
 
             if (manualTurret) {
-                if (gamepad2.dpadRightWasPressed()) {
-                    turretTicksToRotate = turretSpin.getCurrentPosition() + 20;
-                }
-                else if (gamepad2.dpadLeftWasPressed()) {
-                    turretTicksToRotate = turretSpin.getCurrentPosition() - 20;
-                }
                 if (gamepad2.left_bumper) {
                     launcherVel = 1350;
                 }
