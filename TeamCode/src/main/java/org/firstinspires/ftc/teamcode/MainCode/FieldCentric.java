@@ -246,12 +246,12 @@ public class FieldCentric extends LinearOpMode {
             // SparkFunOTOS.Pose2D odometryPos = new SparkFunOTOS.Pose2D(0,0,0);
 
             // using limelight if it detects a cluster
-            if (py != null && py[0] != -1) {
-                double angleToTag = py[3] + odometryPos.h + (turretSpin.getCurrentPosition() * Math.PI / TURRETGEARRATIO);
+            if (py != null && py[0] != -1 && result.getStaleness() < 10) {
+                double angleToTag = Math.toRadians(py[3]) + botHeading + (turretSpin.getCurrentPosition() * Math.PI / TURRETGEARRATIO);
                 if (py[0] == 30 || py[0] == 42) {
-                    odometryPos = new SparkFunOTOS.Pose2D(1.5575 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), odometryPos.h);
+                    odometryPos = new SparkFunOTOS.Pose2D(1.5575 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
                 }
-                else odometryPos = new SparkFunOTOS.Pose2D(2.1025 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), odometryPos.h);
+                else odometryPos = new SparkFunOTOS.Pose2D(2.1025 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
                 odometry.setPosition(odometryPos);
             }
 
@@ -288,7 +288,8 @@ public class FieldCentric extends LinearOpMode {
             // speed is only the speed of the ball, not the launcher vel
             double launchSpeed = Math.sqrt(Math.abs((4.7 * xDistToTarget * xDistToTarget) /
                     (Math.cos(launchAngle) * Math.cos(launchAngle) * (xDistToTarget * Math.tan(launchAngle) - yDistToTarget))));
-            double launcherVel = activeLauncher * launchSpeed * DriveConstants.TICKS_PER_REV / (.045 * 2 * Math.PI); // .045 is radius of wheel
+            // .045 is radius of wheel
+            double launcherVel = activeLauncher * launchSpeed * DriveConstants.TICKS_PER_REV / (.045 * 2 * Math.PI);
              */
 
             // equation to get launch vel
@@ -302,7 +303,7 @@ public class FieldCentric extends LinearOpMode {
 
             if (manualTurret) {
                 if (gamepad2.left_bumper) {
-                    launcherVel = 2500; // 1350;
+                    launcherVel = 1350;
                 }
                 else if (gamepad2.right_bumper) {
                     launcherVel = 1200;
