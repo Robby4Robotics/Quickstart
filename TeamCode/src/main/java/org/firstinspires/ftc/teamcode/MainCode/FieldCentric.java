@@ -357,7 +357,7 @@ public class FieldCentric extends LinearOpMode {
             turretSpin.setTargetPosition(turretTicksToRotate);
             turretSpin.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             // might want pid for this later instead
-            turretSpin.setVelocity(0.25 * VELCONST);
+            turretSpin.setVelocity(10 * Math.toDegrees(angleToTarget)); // 125 * 288 / 60 = 600 max
 
             turretShoot.setVelocity(launcherVel);
 
