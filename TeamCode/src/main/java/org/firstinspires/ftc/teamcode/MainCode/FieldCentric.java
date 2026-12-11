@@ -43,6 +43,7 @@ public class FieldCentric extends LinearOpMode {
     private boolean activeLauncher;
     private int activeIntake; // 0 = off, 1 = in, 2 = out
     private double prevBotHeading;
+    private boolean turretCanRotate;
 
     // LIMELIGHT
     // Index of the Python pipeline in the Limelight web UI.
@@ -121,6 +122,8 @@ public class FieldCentric extends LinearOpMode {
         activeLauncher = false;
         activeIntake = 0;
         prevBotHeading = 0.0;
+        boolean turretCanRotate = true;
+        double launcherVel = 0;
 
         imu.initialize(new IMU.Parameters(
                 new RevHubOrientationOnRobot(
@@ -181,7 +184,7 @@ public class FieldCentric extends LinearOpMode {
                     activeIntake = 0;
                 }
                 else {
-                    outerIntakeVel = VELCONST * 0.6;
+                    outerIntakeVel = VELCONST * 0.75;
                     activeIntake = 1;
                 }
 
@@ -191,14 +194,14 @@ public class FieldCentric extends LinearOpMode {
                     activeIntake = 0;
                 }
                 else {
-                    outerIntakeVel = -VELCONST * 0.6;
+                    outerIntakeVel = -VELCONST * 0.75;
                     activeIntake = 2;
                 }
 
             }
             if (gamepad2.a) {
-                leftTransfer.setPosition(0.5);
-                rightTransfer.setPosition(0.5);
+                leftTransfer.setPosition(1);
+                rightTransfer.setPosition(0);
             }
             else {
                 leftTransfer.setPosition(0);
@@ -234,6 +237,10 @@ public class FieldCentric extends LinearOpMode {
 
             if (gamepad2.yWasPressed()) manualTurret = !manualTurret;
 
+            if (gamepad2.xWasPressed()) turretCanRotate = !turretCanRotate;
+
+            if (gamepad2.b) launcherVel = -200;
+
             /*
             Important numbers to aim
             the center of an upwards hive is 0.5686 m out, 0.32375 m across, and 1.51257 m up
@@ -246,8 +253,9 @@ public class FieldCentric extends LinearOpMode {
             // SparkFunOTOS.Pose2D odometryPos = new SparkFunOTOS.Pose2D(0,0,0);
 
             // using limelight if it detects a cluster
+            double angleToTag = 9999;
             if (py != null && py[0] != -1 && result.getStaleness() < 10) {
-                double angleToTag = Math.toRadians(py[3]) + botHeading + (turretSpin.getCurrentPosition() * Math.PI / TURRETGEARRATIO);
+                angleToTag = Math.toRadians(py[3]) + botHeading - (turretSpin.getCurrentPosition() * Math.PI / TURRETGEARRATIO);
                 if (py[0] == 30 || py[0] == 42) {
                     odometryPos = new SparkFunOTOS.Pose2D(1.5575 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
                 }
@@ -293,8 +301,6 @@ public class FieldCentric extends LinearOpMode {
              */
 
             // equation to get launch vel
-            double launcherVel = 0;
-
             if (activeLauncher && !manualTurret) {
                 // use equation here
                 // launcherVel = ;
@@ -354,14 +360,20 @@ public class FieldCentric extends LinearOpMode {
 
             intake.setVelocity(outerIntakeVel);
 
-            turretSpin.setTargetPosition(turretTicksToRotate);
+            if (turretCanRotate && Math.abs(turretTicksToRotate - turretSpin.getTargetPosition()) > 6) {
+                turretSpin.setTargetPosition(turretTicksToRotate);
+            }
             turretSpin.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             // might want pid for this later instead
-            turretSpin.setVelocity(10 * Math.toDegrees(angleToTarget)); // 125 * 288 / 60 = 600 max
+            double turretSpinVel = Math.copySign(5 * Math.toDegrees(angleToTarget) + 10,1);
+            if (turretSpinVel > 400) turretSpinVel = 400;
+            turretSpin.setVelocity(turretSpinVel); // 125 * 288 / 60 = 600 max
 
             turretShoot.setVelocity(launcherVel);
 
             // Telemetry
+            telemetry.addData("manual turret controls: ",manualTurret);
+            telemetry.addData("low power mode: ",lowPower);
             /*
             telemetry.addData(
                     "Heading",
@@ -396,6 +408,10 @@ public class FieldCentric extends LinearOpMode {
             } else {
                 telemetry.addLine("No cluster");
             }
+            if (angleToTag != 9999) telemetry.addData("limelight angle: ",Math.toDegrees(angleToTag));
+            else telemetry.addLine("Limelight angle: no tag");
+            telemetry.addData("Testing Math: ",turretSpin.getCurrentPosition() * Math.PI / TURRETGEARRATIO);
+            telemetry.addData("turretSpin pos: ",turretSpin.getCurrentPosition());
 
             // telemetry.addData("Outer Intake vel: ",outerIntakeVel);
             telemetry.addData("turret spinning: ",activeLauncher);
@@ -406,12 +422,7 @@ public class FieldCentric extends LinearOpMode {
 
             telemetry.addData("robot x: ",odometryPos.x);
             telemetry.addData("robot y: ",odometryPos.y);
-            telemetry.addData("robot x dist: ",xDistToTarget);
-            telemetry.addData("robot y dist: ",yDistToTarget);
-            telemetry.addData("robot h: ",odometryPos.h);
             telemetry.addData("atan math: ",Math.atan2(xDistToTarget, yDistToTarget));
-            telemetry.addData("manual turret controls: ",manualTurret);
-            telemetry.addData("low power mode: ",lowPower);
 
             telemetry.addData("frontLeft power draw: ", frontLeft.getCurrent(CurrentUnit.AMPS));
             telemetry.addData("rearLeft power draw: ", rearLeft.getCurrent(CurrentUnit.AMPS));
