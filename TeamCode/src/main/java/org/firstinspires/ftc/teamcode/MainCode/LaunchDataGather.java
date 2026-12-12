@@ -6,19 +6,18 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
-
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name = "LaunchDataGather" +
-        "", group = "Test")
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
+@TeleOp(name = "LaunchDataGather", group = "Test")
 
 public class LaunchDataGather extends LinearOpMode {
 
@@ -37,13 +36,14 @@ public class LaunchDataGather extends LinearOpMode {
 
     private static final double VELCONST = 6000 / 60.0 * 28;
     // remove negative when it has a turret
-    private static final double TURRETGEARRATIO = -288 * 7.6667 / 3;
+    private static final double TURRETGEARRATIO = -288.0 * 230 / 60;
     private double lowPower;
     private double outerIntakeVel;
     private boolean manualTurret;
     private boolean activeLauncher;
     private int activeIntake; // 0 = off, 1 = in, 2 = out
-    private double launcherVel;
+    private double prevBotHeading;
+    private boolean turretCanRotate;
 
     // LIMELIGHT
     // Index of the Python pipeline in the Limelight web UI.
@@ -86,7 +86,8 @@ public class LaunchDataGather extends LinearOpMode {
         rearLeft.setDirection(DcMotor.Direction.REVERSE);
         frontRight.setDirection(DcMotor.Direction.FORWARD);
         rearRight.setDirection(DcMotor.Direction.FORWARD);
-        turretSpin.setDirection(DcMotor.Direction.REVERSE);
+        intake.setDirection(DcMotor.Direction.REVERSE);
+        turretSpin.setDirection(DcMotor.Direction.FORWARD);
         turretShoot.setDirection(DcMotor.Direction.FORWARD);
 
         // motor modes
@@ -103,7 +104,7 @@ public class LaunchDataGather extends LinearOpMode {
         odometry.setLinearUnit(DistanceUnit.METER);
         odometry.setAngularUnit(AngleUnit.DEGREES);
         // all of these below are temp values that need to be changed
-        odometry.setOffset(new SparkFunOTOS.Pose2D(0.1885,0.035,180));
+        odometry.setOffset(new SparkFunOTOS.Pose2D(0.03,0.2,-90));
         odometry.setLinearScalar(9.467001327014218);
         odometry.setAngularScalar(1.0266259166023104);
         odometry.resetTracking();
@@ -117,10 +118,12 @@ public class LaunchDataGather extends LinearOpMode {
 
         lowPower = 1;
         outerIntakeVel = 0.0;
-        manualTurret = false;
+        manualTurret = true;
         activeLauncher = false;
         activeIntake = 0;
-        launcherVel = 0;
+        prevBotHeading = 0.0;
+        boolean turretCanRotate = true;
+        double launcherVel = 0;
 
         imu.initialize(new IMU.Parameters(
                 new RevHubOrientationOnRobot(
@@ -181,7 +184,7 @@ public class LaunchDataGather extends LinearOpMode {
                     activeIntake = 0;
                 }
                 else {
-                    outerIntakeVel = VELCONST * 0.6;
+                    outerIntakeVel = VELCONST * 0.75;
                     activeIntake = 1;
                 }
 
@@ -191,25 +194,28 @@ public class LaunchDataGather extends LinearOpMode {
                     activeIntake = 0;
                 }
                 else {
-                    outerIntakeVel = -VELCONST * 0.6;
+                    outerIntakeVel = -VELCONST * 0.75;
                     activeIntake = 2;
                 }
 
             }
             if (gamepad2.a) {
-                leftTransfer.setPosition(0.5);
-                rightTransfer.setPosition(0.5);
+                leftTransfer.setPosition(1);
+                rightTransfer.setPosition(0);
             }
             else {
                 leftTransfer.setPosition(0);
                 rightTransfer.setPosition(1);
             }
 
-            if (gamepad1.rightTriggerWasPressed()) {
-                pollenBar.setPosition(0);
+            if (gamepad1.leftTriggerWasPressed()) {
+                pollenBar.setPosition(0.2);
             }
-            else if (gamepad1.leftTriggerWasPressed()) {
-                pollenBar.setPosition(1);
+            else if (gamepad1.rightTriggerWasPressed()) {
+                pollenBar.setPosition(0.8);
+            }
+            else if (gamepad1.dpadDownWasPressed()) {
+                pollenBar.setPosition(0.5);
             }
 
             if (gamepad1.right_bumper){
@@ -240,16 +246,17 @@ public class LaunchDataGather extends LinearOpMode {
             if (launcherVel > VELCONST) launcherVel = VELCONST;
             if (launcherVel < -VELCONST) launcherVel = -VELCONST;
 
-            // SparkFunOTOS.Pose2D odometryPos = odometry.getPosition();
-            SparkFunOTOS.Pose2D odometryPos = new SparkFunOTOS.Pose2D(0,0,0);
+            SparkFunOTOS.Pose2D odometryPos = odometry.getPosition();
+            // SparkFunOTOS.Pose2D odometryPos = new SparkFunOTOS.Pose2D(0,0,0);
 
             // using limelight if it detects a cluster
-            if (py != null && py[0] != -1) {
-                double angleToTag = py[3] + odometryPos.h + (turretSpin.getCurrentPosition() * Math.PI / TURRETGEARRATIO);
-                if (py[0] == 30 || py[0] == 42) {
-                    odometryPos = new SparkFunOTOS.Pose2D(1.5575 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), odometryPos.h);
+            double angleToTag = 9999;
+            if (py != null && py[0] != -1 && result.getStaleness() < 10) {
+                angleToTag = Math.toRadians(py[3]) + botHeading + (turretSpin.getCurrentPosition() * 2 * Math.PI / TURRETGEARRATIO);
+                if (py[0] == 30 || py[0] == 38) {
+                    odometryPos = new SparkFunOTOS.Pose2D(1.5575 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
                 }
-                else odometryPos = new SparkFunOTOS.Pose2D(2.1025 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), odometryPos.h);
+                else odometryPos = new SparkFunOTOS.Pose2D(2.1025 + py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
                 odometry.setPosition(odometryPos);
             }
 
@@ -261,9 +268,9 @@ public class LaunchDataGather extends LinearOpMode {
             double yDistToTarget = 1.50625 - odometryPos.y;
 
             // specifically amount to rotate, takes into account robot rotation
-            double angleToTarget = (Math.atan2(xDistToTarget, yDistToTarget) + botHeading); // in radians
+            double angleToTarget = -(Math.atan2(xDistToTarget, yDistToTarget) + botHeading); // in radians
             // Convert angle from -pi to pi to encoder ticks
-            int turretTicksToRotate = (int) (angleToTarget * TURRETGEARRATIO / Math.PI);
+            int turretTicksToRotate = (int) (angleToTarget * TURRETGEARRATIO / (2 * Math.PI));
 
             // checking if it will rotate outside of the range
             /*
@@ -286,12 +293,11 @@ public class LaunchDataGather extends LinearOpMode {
             // speed is only the speed of the ball, not the launcher vel
             double launchSpeed = Math.sqrt(Math.abs((4.7 * xDistToTarget * xDistToTarget) /
                     (Math.cos(launchAngle) * Math.cos(launchAngle) * (xDistToTarget * Math.tan(launchAngle) - yDistToTarget))));
-            double launcherVel = activeLauncher * launchSpeed * DriveConstants.TICKS_PER_REV / (.045 * 2 * Math.PI); // .045 is radius of wheel
+            // .045 is radius of wheel
+            double launcherVel = activeLauncher * launchSpeed * DriveConstants.TICKS_PER_REV / (.045 * 2 * Math.PI);
              */
 
             // equation to get launch vel
-            double launcherVel = 0;
-
             if (activeLauncher && !manualTurret) {
                 // use equation here
                 // launcherVel = ;
@@ -351,10 +357,14 @@ public class LaunchDataGather extends LinearOpMode {
 
             intake.setVelocity(outerIntakeVel);
 
-            // turretSpin.setTargetPosition(turretTicksToRotate);
+            if (turretCanRotate && Math.abs(turretTicksToRotate - turretSpin.getTargetPosition()) > 6) {
+                turretSpin.setTargetPosition(turretTicksToRotate);
+            }
             turretSpin.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             // might want pid for this later instead
-            turretSpin.setVelocity(0.25 * VELCONST);
+            double turretSpinVel = Math.copySign(5 * Math.toDegrees(angleToTarget) + 10,1);
+            if (turretSpinVel > 400) turretSpinVel = 400;
+            turretSpin.setVelocity(turretSpinVel); // 125 * 288 / 60 = 600 max
 
             turretShoot.setVelocity(launcherVel);
 

@@ -17,7 +17,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
-@TeleOp(name = "FieldCentric", group = "Test")
+@TeleOp(name = "FieldCentric", group = "Drive")
 
 public class FieldCentric extends LinearOpMode {
 
@@ -87,7 +87,7 @@ public class FieldCentric extends LinearOpMode {
         frontRight.setDirection(DcMotor.Direction.FORWARD);
         rearRight.setDirection(DcMotor.Direction.FORWARD);
         intake.setDirection(DcMotor.Direction.REVERSE);
-        turretSpin.setDirection(DcMotor.Direction.REVERSE);
+        turretSpin.setDirection(DcMotor.Direction.FORWARD);
         turretShoot.setDirection(DcMotor.Direction.FORWARD);
 
         // motor modes
@@ -255,11 +255,11 @@ public class FieldCentric extends LinearOpMode {
             // using limelight if it detects a cluster
             double angleToTag = 9999;
             if (py != null && py[0] != -1 && result.getStaleness() < 10) {
-                angleToTag = Math.toRadians(py[3]) + botHeading - (turretSpin.getCurrentPosition() * Math.PI / TURRETGEARRATIO);
-                if (py[0] == 30 || py[0] == 42) {
+                angleToTag = Math.toRadians(py[3]) + botHeading + (turretSpin.getCurrentPosition() * 2 * Math.PI / TURRETGEARRATIO);
+                if (py[0] == 30 || py[0] == 38) {
                     odometryPos = new SparkFunOTOS.Pose2D(1.5575 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
                 }
-                else odometryPos = new SparkFunOTOS.Pose2D(2.1025 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
+                else odometryPos = new SparkFunOTOS.Pose2D(2.1025 + py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
                 odometry.setPosition(odometryPos);
             }
 
@@ -271,9 +271,9 @@ public class FieldCentric extends LinearOpMode {
             double yDistToTarget = 1.50625 - odometryPos.y;
 
             // specifically amount to rotate, takes into account robot rotation
-            double angleToTarget = (Math.atan2(xDistToTarget, yDistToTarget) + botHeading); // in radians
+            double angleToTarget = -(Math.atan2(xDistToTarget, yDistToTarget) + botHeading); // in radians
             // Convert angle from -pi to pi to encoder ticks
-            int turretTicksToRotate = (int) (angleToTarget * TURRETGEARRATIO / Math.PI);
+            int turretTicksToRotate = (int) (angleToTarget * TURRETGEARRATIO / (2 * Math.PI));
 
             // checking if it will rotate outside of the range
             /*
@@ -410,7 +410,7 @@ public class FieldCentric extends LinearOpMode {
             }
             if (angleToTag != 9999) telemetry.addData("limelight angle: ",Math.toDegrees(angleToTag));
             else telemetry.addLine("Limelight angle: no tag");
-            telemetry.addData("Testing Math: ",turretSpin.getCurrentPosition() * Math.PI / TURRETGEARRATIO);
+            telemetry.addData("Testing Math: ",Math.toDegrees(turretSpin.getCurrentPosition() * 2 * Math.PI / TURRETGEARRATIO));
             telemetry.addData("turretSpin pos: ",turretSpin.getCurrentPosition());
 
             // telemetry.addData("Outer Intake vel: ",outerIntakeVel);
