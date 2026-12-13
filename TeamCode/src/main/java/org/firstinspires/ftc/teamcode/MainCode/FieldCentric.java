@@ -92,10 +92,12 @@ public class FieldCentric extends LinearOpMode {
 
         // motor modes
         // assumes initial position is straight forwards
+        /*
         turretSpin.setTargetPosition(0);
         turretSpin.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         turretSpin.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         turretSpin.setVelocity(0);
+         */
 
         // Initialize IMU and odometry
         IMU imu = hardwareMap.get(IMU.class, "imu");
@@ -254,14 +256,18 @@ public class FieldCentric extends LinearOpMode {
 
             // using limelight if it detects a cluster
             double angleToTag = 9999;
-            if (py != null && py[0] != -1 && result.getStaleness() < 10) {
+            double turretSpinVel;
+            if (py != null && py[0] != -1) { //  && result.getStaleness() < 10
                 angleToTag = Math.toRadians(py[3]) + botHeading + (turretSpin.getCurrentPosition() * 2 * Math.PI / TURRETGEARRATIO);
                 if (py[0] == 30 || py[0] == 38) {
                     odometryPos = new SparkFunOTOS.Pose2D(1.5575 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
                 }
                 else odometryPos = new SparkFunOTOS.Pose2D(2.1025 + py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
                 odometry.setPosition(odometryPos);
+
+                turretSpinVel = Math.copySign(py[3] * 3 + py[3] * py[3] / 2,py[3]);
             }
+            else turretSpinVel = 0;
 
             // checking which hive to aim for
             double xDistToTarget;
@@ -365,8 +371,8 @@ public class FieldCentric extends LinearOpMode {
             }
             turretSpin.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             // might want pid for this later instead
-            double turretSpinVel = Math.copySign(5 * Math.toDegrees(angleToTarget) + 10,1);
-            if (turretSpinVel > 400) turretSpinVel = 400;
+            // turretSpinVel = Math.copySign(5 * Math.toDegrees(angleToTarget) + 10,1);
+            if (Math.abs(turretSpinVel) > 400) turretSpinVel = Math.copySign(400,turretSpinVel);
             turretSpin.setVelocity(turretSpinVel); // 125 * 288 / 60 = 600 max
 
             turretShoot.setVelocity(launcherVel);
