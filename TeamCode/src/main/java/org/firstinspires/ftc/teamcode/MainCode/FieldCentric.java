@@ -88,7 +88,7 @@ public class FieldCentric extends LinearOpMode {
         rearRight.setDirection(DcMotor.Direction.FORWARD);
         intake.setDirection(DcMotor.Direction.REVERSE);
         turretSpin.setDirection(DcMotor.Direction.REVERSE);
-        turretShoot.setDirection(DcMotor.Direction.FORWARD);
+        turretShoot.setDirection(DcMotor.Direction.REVERSE);
 
         // motor modes
         // assumes initial position is straight forwards
@@ -257,19 +257,16 @@ public class FieldCentric extends LinearOpMode {
             double angleToTag = 9999;
             double turretSpinVel;
             // setting odometry position works assuming angleToTag and py[2] (range) are correct
-            /*
             if (py != null && py[0] != -1) { //  && result.getStaleness() < 10
                 angleToTag = Math.toRadians(py[3]) + botHeading + (turretSpin.getCurrentPosition() * 2 * Math.PI / TURRETGEARRATIO);
                 if (py[0] == 30 || py[0] == 38) {
-                    odometryPos = new SparkFunOTOS.Pose2D(1.5575 - py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
+                    odometryPos = new SparkFunOTOS.Pose2D(1.5575 - py[2] * 0.0254 * Math.sin(angleToTag), 1.50625 - py[2] * 0.0254 * Math.cos(angleToTag), botHeading);
                 }
-                else odometryPos = new SparkFunOTOS.Pose2D(2.1025 + py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
+                else odometryPos = new SparkFunOTOS.Pose2D(2.1025 + py[2] * 0.0254 * Math.sin(angleToTag), 1.50625 - py[2] * 0.0254 * Math.cos(angleToTag), botHeading);
                 odometry.setPosition(odometryPos);
 
                 // turretSpinVel = Math.copySign(py[3] * 3 + py[3] * py[3] / 2,py[3]);
             }
-
-             */
             // else turretSpinVel = 0;
 
             // checking which hive to aim for
@@ -318,10 +315,10 @@ public class FieldCentric extends LinearOpMode {
 
             if (manualTurret) {
                 if (gamepad2.left_bumper) {
-                    launcherVel = 1350;
+                    launcherVel = 1500;
                 }
                 else if (gamepad2.right_bumper) {
-                    launcherVel = 1200;
+                    launcherVel = 1400;
                 }
                 else launcherVel = 0;
             }
@@ -370,7 +367,7 @@ public class FieldCentric extends LinearOpMode {
             intake.setVelocity(outerIntakeVel);
 
             if (turretCanRotate && Math.abs(turretTicksToRotate - turretSpin.getTargetPosition()) > 6) {
-                turretSpin.setTargetPosition(turretTicksToRotate);
+                turretSpin.setTargetPosition(0); // turretTicksToRotate
             }
             turretSpin.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             // might want pid for this later instead
@@ -419,7 +416,10 @@ public class FieldCentric extends LinearOpMode {
             }
             if (angleToTag != 9999) telemetry.addData("limelight angle: ",Math.toDegrees(angleToTag));
             else telemetry.addLine("Limelight angle: no tag");
-            telemetry.addData("Testing Math: ",Math.toDegrees(turretSpin.getCurrentPosition() * 2 * Math.PI / TURRETGEARRATIO));
+
+            telemetry.addData("Bot heading: ",botHeading);
+            telemetry.addData("Current turret angle: ",turretSpin.getCurrentPosition() * 2 * Math.PI / TURRETGEARRATIO);
+
             telemetry.addData("turretSpin pos: ",turretSpin.getCurrentPosition());
 
             // telemetry.addData("Outer Intake vel: ",outerIntakeVel);
