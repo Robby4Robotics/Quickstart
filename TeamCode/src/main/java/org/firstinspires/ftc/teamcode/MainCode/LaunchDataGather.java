@@ -367,12 +367,11 @@ public class LaunchDataGather extends LinearOpMode {
 
             intake.setVelocity(outerIntakeVel);
 
-            /*
+
             if (turretCanRotate && Math.abs(turretTicksToRotate - turretSpin.getTargetPosition()) > 6) {
                 turretSpin.setTargetPosition(turretTicksToRotate);
             }
             turretSpin.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-             */
             // might want pid for this later instead
             if (Math.abs(turretSpinVel) > 400) turretSpinVel = Math.copySign(400,turretSpinVel);
             turretSpin.setVelocity(turretSpinVel); // 125 * 288 / 60 = 600 max

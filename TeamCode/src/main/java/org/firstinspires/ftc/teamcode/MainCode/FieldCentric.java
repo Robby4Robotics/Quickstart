@@ -87,7 +87,7 @@ public class FieldCentric extends LinearOpMode {
         frontRight.setDirection(DcMotor.Direction.FORWARD);
         rearRight.setDirection(DcMotor.Direction.FORWARD);
         intake.setDirection(DcMotor.Direction.REVERSE);
-        turretSpin.setDirection(DcMotor.Direction.FORWARD);
+        turretSpin.setDirection(DcMotor.Direction.REVERSE);
         turretShoot.setDirection(DcMotor.Direction.FORWARD);
 
         // motor modes
@@ -105,8 +105,8 @@ public class FieldCentric extends LinearOpMode {
         odometry.setLinearUnit(DistanceUnit.METER);
         odometry.setAngularUnit(AngleUnit.DEGREES);
         // all of these below are temp values that need to be changed
-        odometry.setOffset(new SparkFunOTOS.Pose2D(0.03,0.2,-90));
-        odometry.setLinearScalar(9.467001327014218);
+        odometry.setOffset(new SparkFunOTOS.Pose2D(-0.17,- 0.08, 90));
+        odometry.setLinearScalar(1);
         odometry.setAngularScalar(1.0266259166023104);
         odometry.resetTracking();
 
@@ -257,6 +257,7 @@ public class FieldCentric extends LinearOpMode {
             double angleToTag = 9999;
             double turretSpinVel;
             // setting odometry position works assuming angleToTag and py[2] (range) are correct
+            /*
             if (py != null && py[0] != -1) { //  && result.getStaleness() < 10
                 angleToTag = Math.toRadians(py[3]) + botHeading + (turretSpin.getCurrentPosition() * 2 * Math.PI / TURRETGEARRATIO);
                 if (py[0] == 30 || py[0] == 38) {
@@ -265,9 +266,11 @@ public class FieldCentric extends LinearOpMode {
                 else odometryPos = new SparkFunOTOS.Pose2D(2.1025 + py[2] * 0.0254 * Math.cos(angleToTag), 1.50625 - py[2] * 0.0254 * Math.sin(angleToTag), botHeading);
                 odometry.setPosition(odometryPos);
 
-                turretSpinVel = Math.copySign(py[3] * 3 + py[3] * py[3] / 2,py[3]);
+                // turretSpinVel = Math.copySign(py[3] * 3 + py[3] * py[3] / 2,py[3]);
             }
-            else turretSpinVel = 0;
+
+             */
+            // else turretSpinVel = 0;
 
             // checking which hive to aim for
             double xDistToTarget;
@@ -277,9 +280,7 @@ public class FieldCentric extends LinearOpMode {
             double yDistToTarget = 1.50625 - odometryPos.y;
 
             // specifically amount to rotate, takes into account robot rotation
-
-            // this is either positive or negative, depends on motor direction
-            double angleToTarget = -Math.atan2(yDistToTarget, xDistToTarget) + botHeading; // in radians
+            double angleToTarget = -Math.atan2(yDistToTarget, xDistToTarget) - botHeading; // in radians
             // Convert angle from -pi to pi to encoder ticks
             int turretTicksToRotate = (int) (angleToTarget * TURRETGEARRATIO / (2 * Math.PI));
 
@@ -373,7 +374,7 @@ public class FieldCentric extends LinearOpMode {
             }
             turretSpin.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             // might want pid for this later instead
-            // turretSpinVel = Math.copySign(5 * Math.toDegrees(angleToTarget) + 10,1);
+            turretSpinVel = Math.copySign(5 * Math.toDegrees(angleToTarget) + 10,1);
             if (Math.abs(turretSpinVel) > 400) turretSpinVel = Math.copySign(400,turretSpinVel);
             turretSpin.setVelocity(turretSpinVel); // 125 * 288 / 60 = 600 max
 
@@ -430,7 +431,9 @@ public class FieldCentric extends LinearOpMode {
 
             telemetry.addData("robot x: ",odometryPos.x);
             telemetry.addData("robot y: ",odometryPos.y);
-            telemetry.addData("atan math: ",Math.atan2(xDistToTarget, yDistToTarget));
+            telemetry.addData("robot x dist: ",xDistToTarget);
+            telemetry.addData("robot y dist: ",yDistToTarget);
+            telemetry.addData("atan math: ",Math.atan2(yDistToTarget, xDistToTarget));
 
             telemetry.addData("frontLeft power draw: ", frontLeft.getCurrent(CurrentUnit.AMPS));
             telemetry.addData("rearLeft power draw: ", rearLeft.getCurrent(CurrentUnit.AMPS));
