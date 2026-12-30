@@ -92,12 +92,11 @@ public class FieldCentric extends LinearOpMode {
 
         // motor modes
         // assumes initial position is straight forwards
-        /*
+
         turretSpin.setTargetPosition(0);
         turretSpin.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         turretSpin.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         turretSpin.setVelocity(0);
-         */
 
         // Initialize IMU and odometry
         IMU imu = hardwareMap.get(IMU.class, "imu");
