@@ -280,7 +280,7 @@ public class FieldCentric extends LinearOpMode {
             // specifically amount to rotate, takes into account robot rotation
 
             // removing the botHeading and flipping x and y appears to fix this, revisit later
-            double angleToTarget = -Math.atan2(yDistToTarget, xDistToTarget); // in radians
+            double angleToTarget = -(Math.atan2(yDistToTarget, xDistToTarget)); // in radians
             // Convert angle from -pi to pi to encoder ticks
             int turretTicksToRotate = (int) (angleToTarget * TURRETGEARRATIO / (2 * Math.PI));
 
