@@ -257,6 +257,7 @@ public class FieldCentric extends LinearOpMode {
             // using limelight if it detects a cluster
             double angleToTag = 9999;
             double turretSpinVel;
+            // setting odometry position works assuming angleToTag and py[2] (range) are correct
             if (py != null && py[0] != -1) { //  && result.getStaleness() < 10
                 angleToTag = Math.toRadians(py[3]) + botHeading + (turretSpin.getCurrentPosition() * 2 * Math.PI / TURRETGEARRATIO);
                 if (py[0] == 30 || py[0] == 38) {
@@ -277,7 +278,9 @@ public class FieldCentric extends LinearOpMode {
             double yDistToTarget = 1.50625 - odometryPos.y;
 
             // specifically amount to rotate, takes into account robot rotation
-            double angleToTarget = -(Math.atan2(xDistToTarget, yDistToTarget) + botHeading); // in radians
+
+            // removing the botHeading and flipping x and y appears to fix this, revisit later
+            double angleToTarget = -(Math.atan2(yDistToTarget, xDistToTarget)); // in radians
             // Convert angle from -pi to pi to encoder ticks
             int turretTicksToRotate = (int) (angleToTarget * TURRETGEARRATIO / (2 * Math.PI));
 
