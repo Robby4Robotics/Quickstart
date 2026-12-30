@@ -274,7 +274,7 @@ public class LaunchDataGather extends LinearOpMode {
             double yDistToTarget = 1.50625 - odometryPos.y;
 
             // specifically amount to rotate, takes into account robot rotation
-            double angleToTarget = -(Math.atan2(xDistToTarget, yDistToTarget) + botHeading); // in radians
+            double angleToTarget = -Math.atan2(yDistToTarget, xDistToTarget); // in radians
             // Convert angle from -pi to pi to encoder ticks
             int turretTicksToRotate = (int) (angleToTarget * TURRETGEARRATIO / (2 * Math.PI));
             /*
